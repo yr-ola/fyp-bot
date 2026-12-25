@@ -1,0 +1,4 @@
+.env
+__pycache__/
+studio.db
+bot_state.pickle
