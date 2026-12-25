@@ -90,7 +90,8 @@ def main() -> None:
     load_dotenv()
     token = os.environ.get("BOT_TOKEN")
     if not token or token == "paste-your-token-here":
-        raise SystemExit("BOT_TOKEN is missing. Put your token in the .env file.")
+        raise SystemExit("BOT_TOKEN is missing. On your laptop, put it in the .env file. "
+                         "On Railway, add it in the service's Variables tab.")
 
     storage.init()
     app = (
