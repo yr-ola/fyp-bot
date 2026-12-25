@@ -2,7 +2,6 @@
 
 import logging
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 from telegram import BotCommand, BotCommandScopeAllGroupChats, BotCommandScopeAllPrivateChats, Update
@@ -26,7 +25,7 @@ logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=loggin
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("bot")
 
-STATE_FILE = Path(__file__).with_name("bot_state.pickle")
+STATE_FILE = storage.DATA_DIR / "bot_state.pickle"
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

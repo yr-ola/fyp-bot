@@ -1,12 +1,19 @@
 """Saves every request in a small database file (studio.db) next to the bot."""
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(__file__).with_name("studio.db")
+# Where saved data lives. On Railway this is the attached storage volume, which survives
+# restarts and redeploys. On your laptop it's just this project folder.
+DATA_DIR = Path(os.environ.get("RAILWAY_VOLUME_MOUNT_PATH") or os.environ.get("DATA_DIR")
+                or Path(__file__).parent)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_PATH = DATA_DIR / "studio.db"
 
 
 @contextmanager
