@@ -57,6 +57,7 @@ async def setup_commands(app: Application) -> None:
         [BotCommand("find", "Show a request again, e.g. /find 7")],
         scope=BotCommandScopeAllGroupChats(),
     )
+    log.info("Connected to Telegram as @%s. Bot is running. Press Ctrl+C to stop.", app.bot.username)
     if team.team_chat_id() is None:
         log.info("No team group connected yet. Add the bot to your team group to connect it.")
 
@@ -88,7 +89,7 @@ def add_handlers(app: Application) -> None:
 
 def main() -> None:
     load_dotenv()
-    token = os.environ.get("BOT_TOKEN")
+    token = os.environ.get("BOT_TOKEN", "").strip()  # pasted tokens often carry a stray line break
     if not token or token == "paste-your-token-here":
         raise SystemExit("BOT_TOKEN is missing. On your laptop, put it in the .env file. "
                          "On Railway, add it in the service's Variables tab.")
@@ -103,7 +104,6 @@ def main() -> None:
     )
     add_handlers(app)
 
-    log.info("Bot is running. Press Ctrl+C to stop.")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
