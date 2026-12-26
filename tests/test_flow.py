@@ -521,11 +521,26 @@ async def scenario_groups(sim: Sim):
     check("Welcome to" not in sim.last_bot_text(TEAM_ID), "/start in the team group doesn't start a request")
 
 
+async def scenario_reset(sim: Sim):
+    print("\n7. Testing reset (/resetme)")
+    os.environ.pop("ALLOW_RESET", None)
+    await sim.say(ADA, "/resetme")
+    check("Welcome to" in sim.last_bot_text(ADA.id), "with testing mode off, /resetme just shows the menu")
+    check(storage.last_profile(ADA.id) is not None, "...and nothing is deleted")
+    os.environ["ALLOW_RESET"] = "1"
+    await sim.say(ADA, "/resetme")
+    check("forgotten you" in sim.all_text(ADA.id), "with testing mode on, the bot confirms the reset")
+    check(storage.last_profile(ADA.id) is None, "her saved requests are gone")
+    await sim.say(ADA, "/new")
+    check("Send us your project proposal" in sim.last_bot_text(ADA.id), "she now starts as a brand-new student")
+    os.environ.pop("ALLOW_RESET", None)
+
+
 async def main():
     sim = Sim(TMP / "state.pickle")
     await sim.start()
     scenarios = [scenario_main_flow, scenario_returning, scenario_no_proposal,
-                 scenario_remove_proposal, scenario_cancel_and_resume, scenario_groups]
+                 scenario_remove_proposal, scenario_cancel_and_resume, scenario_groups, scenario_reset]
     try:
         for s in scenarios:
             await s(sim)

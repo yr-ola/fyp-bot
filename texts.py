@@ -129,6 +129,8 @@ REVIEW_PRIVACY = (
 CANCEL_CONFIRM = "Cancel this request? Your answers won't be saved."
 CANCELLED = "Request cancelled. You can start a new one any time."
 RESUME_PROMPT = "You have a request in progress. Would you like to continue where you left off?"
+RESET_DONE = "Done. The bot has forgotten you, so you can try it as a brand-new student."
+
 STALE_BUTTON = "That question has already been answered."
 
 SENT_CONFIRMATION = (

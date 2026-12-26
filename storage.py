@@ -99,6 +99,12 @@ def get_request(ref: int) -> dict | None:
     return data
 
 
+def forget_user(user_id: int) -> int:
+    """Testing only: delete everything saved about one person. Returns how many requests were removed."""
+    with _db() as conn:
+        return conn.execute("DELETE FROM requests WHERE user_id = ?", (user_id,)).rowcount
+
+
 def claim(ref: int, by_id: int, by_name: str) -> tuple[bool, str | None]:
     """Mark a request as taken. Returns (claimed_now, who_has_it)."""
     with _db() as conn:

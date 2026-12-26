@@ -20,6 +20,7 @@ import menu
 import request_flow
 import storage
 import team
+import texts
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -38,6 +39,23 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def new_request(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await request_flow.begin_request(context, update.effective_chat.id, update.effective_user)
+
+
+def testing_mode() -> bool:
+    return os.environ.get("ALLOW_RESET", "").strip().lower() in ("1", "true", "yes")
+
+
+async def reset_me(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/resetme: forget this person completely, so they can test as a brand-new student.
+    Only works while ALLOW_RESET=1 is set; turn it off before real students arrive."""
+    if not testing_mode():
+        await menu.send_welcome(context, update.effective_chat.id)
+        return
+    removed = storage.forget_user(update.effective_user.id)
+    context.user_data.clear()
+    log.info("Testing reset for user %s: removed %s request(s).", update.effective_user.id, removed)
+    await update.message.reply_text(texts.RESET_DONE)
+    await menu.send_welcome(context, update.effective_chat.id)
 
 
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -70,6 +88,7 @@ def add_handlers(app: Application) -> None:
     # Students (private chat with the bot)
     app.add_handler(CommandHandler("start", start, filters=private))
     app.add_handler(CommandHandler("new", new_request, filters=private))
+    app.add_handler(CommandHandler("resetme", reset_me, filters=private))
     app.add_handler(MessageHandler(private & filters.COMMAND, unknown_command))
     app.add_handler(MessageHandler(private & filters.TEXT, request_flow.on_text))
     app.add_handler(MessageHandler(private & files, request_flow.on_file))
